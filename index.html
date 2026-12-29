@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<title>Bokstavsborgen</title>
+<meta name="claude:search" content="Bokstavsborgen är ett svenskt ordspel i 16-bitars pixelstil där du lägger bokstavsbrickor i korsord på ett bräde mot datorn. Välj mellan tre motståndare: igelkotten Kvist (lätt), ugglan Fru Fjäder (medel) och bläckdraken Bläck (svår). Dolda skattkistor, guld och brickutseenden att låsa upp. Korsordsspel, bokstavsspel, word game.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="img/kista.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jersey+15&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="menu">
+  <h1>Bokstavsborgen</h1>
+  <p class="lead">Lägg ord, hitta dolda skattkistor och slå borgens tre ordmästare.</p>
+  <button id="resume" class="btn go" hidden>Fortsätt partiet</button>
+  <div id="foes"></div>
+  <section id="shop"><h2>Brickor <span class="gold" id="gold"></span></h2><div id="skins"></div></section>
+  <p class="foot"><button id="rules" class="btn">Så spelar du</button><button id="mute" class="btn"></button></p>
+</main>
+<main id="game" hidden>
+  <header>
+    <button id="home" class="btn" aria-label="Till menyn">Meny</button>
+    <div class="who" id="p0"><b>Du</b><span class="pts">0</span></div>
+    <div class="who" id="p1"><img alt=""><b></b><span class="pts">0</span></div>
+  </header>
+  <div id="board" aria-label="Spelbräde, 13 gånger 13 rutor"></div>
+  <aside>
+    <p id="say" role="status"></p>
+    <div id="rack"></div>
+    <div id="acts">
+      <button id="shuf" class="btn">Blanda</button>
+      <button id="swap" class="btn">Byt</button>
+      <button id="pass" class="btn">Passa</button>
+      <button id="hint" class="btn" title="Kostar 15 guld">Tips</button>
+      <button id="play" class="btn go">Lägg ord</button>
+    </div>
+    <p id="info"></p>
+    <ol id="log"></ol>
+  </aside>
+</main>
+<dialog id="dlg"></dialog>
+<canvas id="fx" aria-hidden="true"></canvas>
+<script src="dict.js"></script>
+<script src="engine.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
