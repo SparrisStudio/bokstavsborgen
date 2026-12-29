@@ -16,7 +16,7 @@ const store = {
 const me = Object.assign({ gold: 20, skin: 'guld', own: ['guld'], stars: {}, mute: false }, store.get('profil', {}));
 const saveMe = () => store.set('profil', me);
 
-let g = null, put = [], sel = -1, cur = null, busy = false, run = 0, tips = [];
+let g = null, put = [], sel = -1, cur = null, busy = false, run = 0, tips = [], judged = false;
 /* ---------- ljud ---------- */
 let ac;
 function note(f, t = 0, len = .12, type = 'square', vol = .07) {
@@ -81,6 +81,8 @@ function draw() {
   const mine = g.turn === 0 && !busy && !g.over;
   $('#p0').classList.toggle('on', g.turn === 0 && !g.over); $('#p1').classList.toggle('on', g.turn === 1 && !g.over);
   let ok = false;
+  if (!put.length && judged && mine) say('Din tur!');
+  judged = put.length > 0;
   if (put.length) {
     const r = E.judge(g.board, put);
     if (r.error) say(r.error);
@@ -134,16 +136,33 @@ addEventListener('pointerdown', e => {
 });
 // Brickan ritas ovanför fingret, så träffpunkten flyttas upp lika mycket vid pekskärm.
 const under = e => document.elementFromPoint(e.clientX, e.clientY - (e.pointerType === 'touch' ? 26 : 0));
+// Platsen i handen under pekaren, eller -1. Hela raden räknas, även mellanrummen.
+function slotAt(e) {
+  const r = $('#rack').getBoundingClientRect();
+  if (e.clientY < r.top - 6 || e.clientY > r.bottom + 24 || e.clientX < r.left - 20 || e.clientX > r.right + 20) return -1;
+  return Math.max(0, Math.min(g.racks[0].length - 1, Math.floor((e.clientX - r.left) / r.width * 7)));
+}
+// Flyttar en bricka i handen; de emellan glider ett steg. Lagda brickor behåller sin koppling till handen.
+function moveInRack(from, to) {
+  const r = g.racks[0], dir = Math.sign(to - from), was = k => k === from ? to : (k - from) * dir > 0 && (to - k) * dir >= 0 ? k - dir : k;
+  r.splice(to, 0, r.splice(from, 1)[0]);
+  put.forEach(p => { p.s = was(p.s); });
+  sel = -1; sfx.tap(); save(); draw();
+  if (!CALM) for (let k = from; k !== to; k += dir) slots[k].firstChild?.animate([{ transform: `translateX(${dir * 100}%)` }, {}], 110);
+}
+const dim = () => { const t = slots[drag.k].firstChild; if (t) t.style.opacity = .25; };
 addEventListener('pointermove', e => {
   if (!drag || e.pointerId !== drag.id || drag.cell !== undefined) return;
   if (!drag.g) {
     if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 7) return;
     if (drag.p) { put = put.filter(p => p !== drag.p); draw(); }
     const t = document.createElement('div'); t.innerHTML = tile(drag.l, drag.j); drag.g = t.firstChild; drag.g.classList.add('ghost'); document.body.append(drag.g);
-    if (slots[drag.k].firstChild) slots[drag.k].firstChild.style.opacity = .25;
+    dim();
   }
   drag.g.style.left = e.clientX + 'px'; drag.g.style.top = e.clientY + 'px';
-  const c = under(e)?.closest('.c'); cells.forEach(x => x.classList.toggle('over', x === c));
+  const c = under(e)?.closest('.c'); const k = c ? -1 : slotAt(e);
+  if (k >= 0 && k !== drag.k) { moveInRack(drag.k, k); drag.k = k; dim(); }
+  cells.forEach(x => x.classList.toggle('over', x === c));
 });
 function endDrag(e, cancel) {
   if (!drag || e.pointerId !== drag.id) return;
@@ -159,13 +178,11 @@ function endDrag(e, cancel) {
     if (q.p) put = put.filter(p => p !== q.p); else sel = sel === q.k ? -1 : q.k;
     sfx.tap(); return draw();
   }
-  const el = under(e), c = el?.closest('.c'), s = el?.closest('.slot');
+  const c = under(e)?.closest('.c');
   if (c) {
     const i = +c.dataset.i;
     if (q.j && !g.board[i] && !put.some(p => p.i === i)) { put.push({ i, l: q.l, j: true, s: q.k }); sfx.drop(); }
     else { draw(); place(q.k, i); return; }
-  } else if (s && !put.length && g.racks[0][slots.indexOf(s)]) {
-    const k = slots.indexOf(s), r = g.racks[0]; [r[k], r[q.k]] = [r[q.k], r[k]]; sel = -1; sfx.tap(); save();
   }
   draw();
 }
@@ -330,7 +347,7 @@ $('#resume').onclick = () => { run++; show(); };
 $('#home').onclick = menu;
 $('#mute').onclick = () => { me.mute = !me.mute; saveMe(); $('#mute').textContent = me.mute ? 'Ljud av' : 'Ljud på'; sfx.tap(); };
 $('#rules').onclick = () => modal(`<h2>Så spelar du</h2><ul>
-<li>Dra brickor till brädet, eller tryck på en bricka och sedan på en ruta. Med tangentbord: klicka på en ruta och skriv.</li>
+<li>Dra brickor till brädet, eller tryck på en bricka och sedan på en ruta. Dra i sidled för att ändra ordningen i handen. Med tangentbord: klicka på en ruta och skriv.</li>
 <li>Första ordet går över stjärnan. Alla ord måste sedan sitta ihop.</li>
 <li>B2 och B3 ger bokstaven dubbel eller trippel poäng. O2 och O3 ger hela ordet dubbel eller trippel poäng.</li>
 <li>Fyra skattkistor ligger dolda på brädet. Den som lägger en bricka på en kista får 5 till 25 poäng.</li>
