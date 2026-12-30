@@ -62,6 +62,17 @@ const board = $('#board');
 board.innerHTML = E.BONUS.map((b, i) => `<div class="c ${b && 'b' + b} ${i === E.MID ? 'mid' : ''}" data-i="${i}"></div>`).join('');
 const LABEL = { '2B': 'B2', '3B': 'B3', '2O': 'O2', '3O': 'O3' }; // bokstaven först, annars läses 3O som 30
 const cells = [...board.children];
+// Ramen runt senaste ordet. Den ligger kvar som ett element så att pulsen bara spelas när ordet är nytt.
+const frameEl = document.createElement('div'); frameEl.id = 'lastword'; frameEl.hidden = true; board.append(frameEl);
+function markLast() {
+  const w = g.word || g.last || [], key = w.join();
+  if (frameEl.dataset.key === key) return;
+  frameEl.dataset.key = key; frameEl.hidden = !w.length;
+  if (!w.length) return;
+  const r = w.map(i => i / N | 0), c = w.map(i => i % N);
+  frameEl.style.gridArea = `${Math.min(...r) + 1} / ${Math.min(...c) + 1} / ${Math.max(...r) + 2} / ${Math.max(...c) + 2}`;
+  frameEl.style.animation = 'none'; void frameEl.offsetWidth; frameEl.style.animation = '';
+}
 $('#rack').innerHTML = '<div class="slot"></div>'.repeat(7);
 const slots = [...$('#rack').children];
 const say = t => { $('#say').textContent = t; };
@@ -69,6 +80,7 @@ const foe = () => FOES[g.lvl];
 
 function draw() {
   const on = new Map(put.map(p => [p.i, p])), last = new Set(g.last);
+  markLast();
   cells.forEach((c, i) => {
     const t = on.get(i) || g.board[i];
     c.innerHTML = t ? tile(t.l, t.j, on.has(i) ? 'new' : last.has(i) ? 'last' : '') : i === E.MID ? '★' : LABEL[E.BONUS[i]] || '';
@@ -215,7 +227,7 @@ async function commit(who, mv, best) {
   for (const p of mv) { g.board[p.i] = { l: p.l, j: p.j }; rack.splice(rack.indexOf(p.j ? '?' : p.l), 1); }
   const found = mv.filter(p => g.chests[p.i]).map(p => ({ i: p.i, v: g.chests[p.i] })), extra = found.reduce((s, f) => s + f.v, 0);
   found.forEach(f => delete g.chests[f.i]);
-  const total = r.score + extra; g.score[who] += total; g.zero = 0; g.last = mv.map(p => p.i);
+  const total = r.score + extra; g.score[who] += total; g.zero = 0; g.last = mv.map(p => p.i); g.word = r.words[0].cells;
   g.log.push([who, r.words.map(w => w.w.toUpperCase()).join(', ') + (extra ? ' + kista' : ''), total]);
   let praise = '';
   if (!who) {
@@ -253,7 +265,7 @@ function settle(winner) {
   [0, 1].forEach(k => { const v = g.racks[k].reduce((s, c) => s + E.TILES[c][1], 0); g.score[k] -= v; if (winner !== undefined && k !== winner) g.score[winner] += v; });
 }
 async function noMove(who, txt) {
-  g.log.push([who, txt, 0]); g.zero++; g.turn = who ^ 1; g.last = []; put = []; tips = []; sel = -1; cur = null;
+  g.log.push([who, txt, 0]); g.zero++; g.turn = who ^ 1; g.last = []; g.word = []; put = []; tips = []; sel = -1; cur = null;
   if (!who) g.streak = 0;
   if (g.zero >= 4) { g.over = true; settle(); }
   save(); points(); draw();
@@ -316,7 +328,7 @@ async function finish() {
 }
 function start(lvl) {
   run++; const bag = E.newBag();
-  g = { lvl, racks: [bag.splice(0, 7), bag.splice(0, 7)], bag, board: E.emptyBoard(), chests: E.newChests(), score: [0, 0], turn: 0, zero: 0, log: [], last: [], gold: 0, streak: 0, over: false };
+  g = { lvl, racks: [bag.splice(0, 7), bag.splice(0, 7)], bag, board: E.emptyBoard(), chests: E.newChests(), score: [0, 0], turn: 0, zero: 0, log: [], last: [], word: [], gold: 0, streak: 0, over: false };
   save(); show(); say(`${foe().name}: ”${foe().hej}”`);
 }
 function show() {

@@ -41,7 +41,7 @@ header .btn{font-size:18px;padding:4px 10px}
 .who b{flex:1;line-height:1.05}
 .pts{font-size:28px;font-weight:400}
 .who.on{background:var(--sun);box-shadow:0 4px var(--red)}
-#board{width:var(--s);height:var(--s);flex:none;display:grid;grid-template:repeat(13,minmax(0,1fr))/repeat(13,minmax(0,1fr));gap:2px;padding:5px;background:var(--deep);border:4px solid var(--ink);border-radius:10px;container-type:size;touch-action:none;user-select:none;-webkit-user-select:none}
+#board{position:relative;width:var(--s);height:var(--s);flex:none;display:grid;grid-template:repeat(13,minmax(0,1fr))/repeat(13,minmax(0,1fr));gap:2px;padding:5px;background:var(--deep);border:4px solid var(--ink);border-radius:10px;container-type:size;touch-action:none;user-select:none;-webkit-user-select:none}
 .c{position:relative;display:grid;place-items:center;background:#dcecff;border-radius:3px;font-size:4.6cqw;font-weight:400;color:#fff;cursor:pointer;line-height:1}
 .c.b2B{background:#19b8c9}.c.b3B{background:#7a35e0}.c.b2O{background:#ff8a00}.c.b3O{background:var(--red)}
 .c.mid{background:var(--sun);color:var(--red);font-size:6cqw}
@@ -55,7 +55,9 @@ header .btn{font-size:18px;padding:4px 10px}
 .tile small{position:absolute;right:7%;bottom:9%;font-size:.5em}
 .tile.j{font-style:italic}.tile.j small{display:none}
 .tile.new{box-shadow:inset 0 2px #ffffffa0,inset 0 -3px var(--t2),0 0 0 2px var(--ink);z-index:1}
-.tile.last{box-shadow:inset 0 2px #ffffffa0,inset 0 -3px var(--t2),0 0 0 2px #fff}
+.tile.last{filter:brightness(1.12)}
+#lastword{position:absolute;inset:-4px;z-index:2;pointer-events:none;border:4px solid #ff1f9c;border-radius:8px;box-shadow:0 0 0 2px #fff,0 0 0 4px var(--ink),inset 0 0 0 1px var(--ink);animation:mark .45s 4 alternate}
+@keyframes mark{to{transform:scale(1.05);border-color:#fff;box-shadow:0 0 0 3px #ff1f9c,0 0 0 6px var(--ink),0 0 22px 8px #ff1f9c}}
 .tile.pop{animation:pop .3s;z-index:3}
 @keyframes pop{35%{transform:scale(1.5) rotate(-7deg);filter:brightness(1.4)}70%{transform:scale(.88,1.1)}}
 .bub{position:absolute;right:-25%;top:-30%;z-index:4;background:var(--ink);color:#fff;border-radius:6px;padding:2px 5px;font-size:18px}
